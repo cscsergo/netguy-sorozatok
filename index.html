@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#140B0D">
 <title>NetguY Sorozatok</title>
@@ -287,6 +287,19 @@ function openSheet(x){
   if(!x) setTimeout(()=>$("#title")&&$("#title").focus(),80);
 }
 $("#bg").addEventListener("click",e=>{ if(e.target.id==="bg") e.target.classList.remove("show"); });
+
+// === Zoom tiltása (iOS dupla koppintás + csípés) ===
+let lastTap = 0;
+document.addEventListener("touchend", e => {
+  const now = Date.now();
+  if (now - lastTap < 350) {
+    e.preventDefault();
+    const b = e.target.closest("button, .ticket, .chip");
+    if (b) b.click();
+  }
+  lastTap = now;
+}, { passive: false });
+["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 
 // === Indítás ===
 sb.auth.onAuthStateChange((_ev, s)=>{ session = s; if (s) load(); else { items=[]; render(); } });
